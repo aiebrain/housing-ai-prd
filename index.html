@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD: 주택관리사 AI 마스터 3회차 — SUNO AI 강의</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  @media print {
+    body { font-size:11px; }
+    .page-break { page-break-before:always; }
+    .no-print { display:none; }
+    .container { max-width:100%; padding:0; }
+  }
+  :root {
+    --bg:#FFFFFF; --surface:#F8F9FA; --card:#FFFFFF;
+    --accent:#2563EB; --accent2:#7C3AED; --text:#1A1A2E;
+    --muted:#6B7280; --border:#E5E7EB; --danger:#EF4444;
+    --success:#10B981; --warning:#F59E0B;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); line-height:1.7; font-size:14px; }
+  .container { max-width:800px; margin:0 auto; padding:40px 32px; }
+
+  /* Cover */
+  .cover { text-align:center; padding:60px 20px 40px; border-bottom:3px solid var(--accent); margin-bottom:40px; }
+  .cover-tag { display:inline-block; background:var(--accent); color:#fff; padding:4px 16px; border-radius:20px; font-size:12px; font-weight:700; margin-bottom:16px; }
+  .cover h1 { font-size:28px; font-weight:900; margin-bottom:8px; }
+  .cover h2 { font-size:18px; font-weight:400; color:var(--muted); margin-bottom:24px; }
+  .cover-meta { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .cover-meta span { display:flex; align-items:center; gap:4px; }
+
+  /* TOC */
+  .toc { background:var(--surface); border-radius:12px; padding:24px 28px; margin-bottom:32px; }
+  .toc h3 { font-size:14px; font-weight:700; margin-bottom:12px; color:var(--accent); }
+  .toc ol { padding-left:20px; }
+  .toc li { margin-bottom:4px; font-size:13px; }
+  .toc a { color:var(--text); text-decoration:none; }
+  .toc a:hover { color:var(--accent); }
+
+  /* Section */
+  .section { margin-bottom:36px; }
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; padding-bottom:8px; border-bottom:2px solid var(--border); }
+  .section-num { background:var(--accent); color:#fff; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; flex-shrink:0; }
+  .section h2 { font-size:18px; font-weight:700; }
+  .section h3 { font-size:15px; font-weight:700; margin:20px 0 10px; color:var(--accent2); }
+  .section h4 { font-size:14px; font-weight:700; margin:16px 0 8px; }
+  .section p { margin-bottom:10px; }
+
+  /* Table */
+  .tbl-wrap { overflow-x:auto; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { background:var(--surface); padding:8px 10px; text-align:left; font-weight:700; border:1px solid var(--border); }
+  td { padding:8px 10px; border:1px solid var(--border); vertical-align:top; }
+
+  /* Callout */
+  .callout { padding:14px 18px; border-radius:8px; margin:12px 0; font-size:13px; border-left:4px solid; }
+  .callout-info { background:#EFF6FF; border-color:var(--accent); }
+  .callout-warning { background:#FFFBEB; border-color:var(--warning); }
+  .callout-danger { background:#FEF2F2; border-color:var(--danger); }
+  .callout-success { background:#F0FDF4; border-color:var(--success); }
+  .callout strong { font-weight:700; }
+
+  /* Code */
+  .prompt-box { background:#1E293B; color:#E2E8F0; padding:14px 18px; border-radius:8px; font-size:13px; line-height:1.6; margin:10px 0; white-space:pre-wrap; font-family:'Noto Sans KR',monospace; }
+
+  /* Tag */
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:700; }
+  .tag-p0 { background:#FEE2E2; color:#991B1B; }
+  .tag-p1 { background:#FEF3C7; color:#92400E; }
+  .tag-p2 { background:#DBEAFE; color:#1E40AF; }
+
+  /* Metric card */
+  .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin:12px 0; }
+  .metric-card { background:var(--surface); border-radius:10px; padding:16px; text-align:center; border:1px solid var(--border); }
+  .metric-val { font-size:28px; font-weight:900; color:var(--accent); }
+  .metric-label { font-size:11px; color:var(--muted); margin-top:4px; }
+
+  /* Timeline */
+  .timeline { position:relative; padding-left:24px; margin:12px 0; }
+  .timeline::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:2px; background:var(--border); }
+  .tl-item { position:relative; margin-bottom:14px; }
+  .tl-item::before { content:''; position:absolute; left:-20px; top:6px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .tl-date { font-size:11px; font-weight:700; color:var(--accent); }
+  .tl-text { font-size:13px; }
+
+  /* Checklist */
+  .checklist { list-style:none; padding:0; }
+  .checklist li { padding:6px 0 6px 24px; position:relative; font-size:13px; }
+  .checklist li::before { content:'☐'; position:absolute; left:0; }
+
+  /* Footer */
+  .footer { text-align:center; padding:32px 0; color:var(--muted); font-size:11px; border-top:1px solid var(--border); margin-top:40px; }
+
+  ol, ul { padding-left:20px; }
+  li { margin-bottom:4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-tag">PRD v1.0 — Product Requirements Document</div>
+  <h1>주택관리사 AI 마스터 과정 3회차</h1>
+  <h2>SUNO AI로 우리 아파트 품격 방송 만들기</h2>
+  <div class="cover-meta">
+    <span>📅 강의일: 2026.03.21 (토)</span>
+    <span>⏱ 90분 (13:30~15:00)</span>
+    <span>📍 종로구민회관</span>
+    <span>📝 v1.0 | 2026-03-11</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h3>📋 목차</h3>
+  <ol>
+    <li><a href="#s1">Executive Summary</a></li>
+    <li><a href="#s2">Problem Statement & Opportunity</a></li>
+    <li><a href="#s3">Target Persona & Jobs-to-be-Done</a></li>
+    <li><a href="#s4">Success Metrics (OKR)</a></li>
+    <li><a href="#s5">Solution Overview</a></li>
+    <li><a href="#s6">Detailed Curriculum (90분)</a></li>
+    <li><a href="#s7">프롬프트 라이브러리 (복붙용)</a></li>
+    <li><a href="#s8">User Stories & Acceptance Criteria</a></li>
+    <li><a href="#s9">Risk Assessment & Mitigation</a></li>
+    <li><a href="#s10">Deliverables & Dependencies</a></li>
+    <li><a href="#s11">준비 타임라인 (Gantt)</a></li>
+    <li><a href="#s12">당일 운영 매뉴얼</a></li>
+    <li><a href="#s13">Post-Launch: 후속 지원 계획</a></li>
+    <li><a href="#s14">Appendix</a></li>
+  </ol>
+</div>
+
+<!-- 1. Executive Summary -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <h2>Executive Summary</h2>
+  </div>
+  <p>서울시 주택관리사 대상 6개월 AI 마스터 무료 과정의 <strong>3회차(음성/멀티미디어편)</strong>를 SUNO AI 단일 도구 집중 실습으로 진행한다. 90분 동안 수강생이 직접 아파트 실무에 활용 가능한 음악 5곡을 만들어가는 것이 핵심 목표이다.</p>
+
+  <div class="callout callout-info">
+    <strong>핵심 가치 제안 (Value Proposition)</strong><br>
+    "음악 전문 지식 없이, 텍스트 입력만으로 우리 아파트 맞춤 음악을 직접 만드세요."
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td>과정명</td><td>서울시 주택관리사를 위한 6개월 AI 마스터 무료 과정</td></tr>
+      <tr><td>회차</td><td>3회차 — 음성/멀티미디어편 (품격 방송)</td></tr>
+      <tr><td>일시</td><td>2026.03.21 (토) 13:30~15:00 (90분, 쉬는시간 없음)</td></tr>
+      <tr><td>장소</td><td>종로구민 회관 (1호선 동묘역)</td></tr>
+      <tr><td>대상</td><td>서울시 주택관리사 (관리소장, 관리사무소 직원)</td></tr>
+      <tr><td>도구</td><td>SUNO AI (suno.com) — 단일 도구 집중</td></tr>
+      <tr><td>사전 요건</td><td>1~2회차 수강 완료, 노트북+Google 계정</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 2. Problem Statement -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <h2>Problem Statement & Opportunity</h2>
+  </div>
+
+  <h3>2.1 현재 상황 (As-Is)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>문제 영역</th><th>현재 상황</th><th>발생 빈도</th><th>영향도</th></tr>
+      <tr><td>엘리베이터 BGM</td><td>없거나 10년+ 된 동일 멜로디 반복</td><td>매일</td><td>단지 이미지 저하</td></tr>
+      <tr><td>안내방송</td><td>"삐—" 후 바로 말 시작, 주민 주의 환기 실패</td><td>매일 2~5회</td><td>전달력 저하, 민원</td></tr>
+      <tr><td>행사 음악</td><td>유튜브에서 저작권 위험 감수하며 검색</td><td>연 4~6회</td><td>저작권 리스크</td></tr>
+      <tr><td>단지 홍보</td><td>영상 BGM 없이 밋밋한 결과물</td><td>연 1~2회</td><td>홍보 효과 저하</td></tr>
+      <tr><td>방송 반복</td><td>관리소 직원이 매번 직접 마이크 잡음</td><td>매일</td><td>인력 낭비</td></tr>
+    </table>
+  </div>
+
+  <h3>2.2 목표 상태 (To-Be)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>영역</th><th>Before</th><th>After (SUNO AI)</th></tr>
+      <tr><td>BGM</td><td>없거나 낡은 멜로디</td><td>단지 맞춤 피아노/재즈곡</td></tr>
+      <tr><td>방송 인트로</td><td>"삐—"</td><td>3초 프로급 징글</td></tr>
+      <tr><td>행사 음악</td><td>유튜브 검색 (저작권 위험)</td><td>직접 제작 (저작권 프리)</td></tr>
+      <tr><td>홍보</td><td>BGM 없는 영상</td><td>단지 홍보송 + BGM 삽입</td></tr>
+      <tr><td>제작 시간</td><td>수시간 검색</td><td>5분 생성</td></tr>
+    </table>
+  </div>
+
+  <h3>2.3 Opportunity Sizing</h3>
+  <div class="callout callout-success">
+    <strong>시장 규모</strong>: 서울시 아파트 단지 약 6,500개 × 관리사무소 1개 = <strong>최소 6,500명의 주택관리사</strong>가 동일 Pain Point 보유.<br>
+    본 과정 성공 시 → 서울시 외 전국 확대 가능 (전국 아파트 약 18,000개 단지)
+  </div>
+</div>
+
+<!-- 3. Target Persona -->
+<div class="section page-break" id="s3">
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <h2>Target Persona & Jobs-to-be-Done</h2>
+  </div>
+
+  <h3>3.1 Primary Persona</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>항목</th><th>내용</th></tr>
+      <tr><td>이름 (가상)</td><td>김관리 소장 (58세, 남)</td></tr>
+      <tr><td>직업</td><td>서울시 소재 500세대 아파트 관리소장 (경력 12년)</td></tr>
+      <tr><td>IT 수준</td><td>카카오톡, 네이버, 한글 문서 사용. AI는 ChatGPT 1~2회차에서 처음 접함</td></tr>
+      <tr><td>하루 일과</td><td>08:00 출근 → 안내방송 → 민원 대응 → 시설 점검 → 입대의 회의 → 18:00 퇴근</td></tr>
+      <tr><td>Pain Point</td><td>"음악은 전문가 영역이라 엄두를 못 냈다", "유튜브 음악 틀면 저작권 문제 될까봐 걱정"</td></tr>
+      <tr><td>동기</td><td>단지 품격 향상 → 입주민 만족도 → 재계약/성과 평가</td></tr>
+      <tr><td>두려움</td><td>영어 인터페이스, 새로운 기술 학습 부담, 실수에 대한 불안</td></tr>
+    </table>
+  </div>
+
+  <h3>3.2 Jobs-to-be-Done (JTBD)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>#</th><th>Job Statement</th><th>Priority</th></tr>
+      <tr><td>J1</td><td><strong>아파트 엘리베이터/로비에 우리 단지만의 배경음악을 틀고 싶다</strong></td><td><span class="tag tag-p0">P0</span></td></tr>
+      <tr><td>J2</td><td><strong>안내방송을 할 때 프로페셔널한 인트로 징글을 넣고 싶다</strong></td><td><span class="tag tag-p0">P0</span></td></tr>
+      <tr><td>J3</td><td>단지 행사(봄맞이, 송년회)에 저작권 걱정 없는 음악을 쓰고 싶다</td><td><span class="tag tag-p1">P1</span></td></tr>
+      <tr><td>J4</td><td>단지 홍보 영상에 어울리는 BGM을 넣고 싶다</td><td><span class="tag tag-p1">P1</span></td></tr>
+      <tr><td>J5</td><td>우리 아파트만의 홍보송(가사 포함)을 만들어 자부심을 높이고 싶다</td><td><span class="tag tag-p2">P2</span></td></tr>
+    </table>
+  </div>
+
+  <h3>3.3 Empathy Map</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>Says</th><th>Thinks</th></tr>
+      <tr><td>"음악은 전문가가 하는 거 아니에요?"</td><td>"혹시 나도 할 수 있을까?"</td></tr>
+      <tr><td>"유튜브 음악 틀면 저작권 문제 안 되나요?"</td><td>"걸리면 어쩌지... 차라리 안 트는 게 낫겠다"</td></tr>
+      <tr><td>"우리 아파트는 좀 밋밋해요"</td><td>"다른 단지는 방송도 잘하던데"</td></tr>
+      <tr><th>Does</th><th>Feels</th></tr>
+      <tr><td>매일 같은 안내방송 직접 마이크로 반복</td><td>피로감, 단조로움</td></tr>
+      <tr><td>행사 때마다 유튜브에서 음악 검색</td><td>불안감 (저작권), 시간 낭비</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 4. Success Metrics -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <h2>Success Metrics (OKR)</h2>
+  </div>
+
+  <h3>Objective: 수강생 전원이 SUNO AI로 실무 활용 가능한 음악을 직접 만든다</h3>
+
+  <div class="metrics">
+    <div class="metric-card">
+      <div class="metric-val">100%</div>
+      <div class="metric-label">KR1: SUNO 가입 완료율</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">5곡</div>
+      <div class="metric-label">KR2: 1인당 생성 곡 수</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">80%+</div>
+      <div class="metric-label">KR3: 과제 3/5 완료율</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">4.0/5</div>
+      <div class="metric-label">KR4: 강의 만족도</div>
+    </div>
+  </div>
+
+  <h3>측정 방법</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>KR</th><th>측정 도구</th><th>측정 시점</th></tr>
+      <tr><td>KR1: 가입 완료율</td><td>거수 확인 / 화면 확인</td><td>Part 2 종료 시</td></tr>
+      <tr><td>KR2: 생성 곡 수</td><td>USB 수집 or 화면 캡처</td><td>강의 종료 시</td></tr>
+      <tr><td>KR3: 과제 완료율</td><td>과제별 거수 확인</td><td>각 과제 종료 시</td></tr>
+      <tr><td>KR4: 만족도</td><td>Google Forms 설문</td><td>강의 직후</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 5. Solution Overview -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <h2>Solution Overview</h2>
+  </div>
+
+  <h3>5.1 Why SUNO AI?</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>평가 기준</th><th>SUNO AI</th><th>Udio</th><th>MusicFX (Google)</th></tr>
+      <tr><td>한국어 가사</td><td>✅ 우수</td><td>⚠️ 보통</td><td>❌ 미지원</td></tr>
+      <tr><td>무료 크레딧</td><td>✅ 하루 5곡</td><td>⚠️ 하루 3곡</td><td>✅ 무제한</td></tr>
+      <tr><td>Custom 가사 입력</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>UI 직관성</td><td>✅ 매우 쉬움</td><td>⚠️ 보통</td><td>✅ 쉬움</td></tr>
+      <tr><td>음질</td><td>✅ 고품질</td><td>✅ 고품질</td><td>⚠️ 보통</td></tr>
+      <tr><td>MP3 다운로드</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>비상업적 사용</td><td>✅ 무료 OK</td><td>✅ 무료 OK</td><td>✅ OK</td></tr>
+    </table>
+  </div>
+  <div class="callout callout-info">
+    <strong>선정 사유</strong>: 한국어 가사 지원 + Custom 모드 + 직관적 UI + 무료 크레딧 = 주택관리사 대상 최적 도구
+  </div>
+
+  <h3>5.2 SUNO AI 기능 범위</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>기능</th><th>In Scope (강의 범위)</th><th>Out of Scope</th></tr>
+      <tr><td>기본 모드</td><td>✅ 텍스트 프롬프트 → 음악 생성</td><td></td></tr>
+      <tr><td>Custom 모드</td><td>✅ 가사 직접 입력 + 스타일 지정</td><td></td></tr>
+      <tr><td>MP3 다운로드</td><td>✅ 결과물 저장</td><td></td></tr>
+      <tr><td>Extend/Remix</td><td></td><td>❌ 시간 제약으로 제외</td></tr>
+      <tr><td>영상 삽입</td><td></td><td>❌ 5회차(홍보편)에서 다룸</td></tr>
+      <tr><td>Pro 플랜 결제</td><td></td><td>❌ 무료 범위 내</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 6. Detailed Curriculum -->
+<div class="section page-break" id="s6">
+  <div class="section-header">
+    <div class="section-num">6</div>
+    <h2>Detailed Curriculum (90분)</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>시간</th><th>Part</th><th>내용</th><th>형태</th><th>산출물</th></tr>
+      <tr><td>13:30~13:45<br>(15분)</td><td><strong>① 왜 필요한가</strong></td><td>관리사무소 방송 현실 + Before/After + SUNO 소개 + 활용 시나리오 5가지</td><td>강의</td><td>—</td></tr>
+      <tr><td>13:45~14:00<br>(15분)</td><td><strong>② 가입 & 첫 곡</strong></td><td>suno.com 가입 → Create → 첫 곡 생성 → 다운로드</td><td>따라하기</td><td>1곡</td></tr>
+      <tr><td>14:00~14:30<br>(30분)</td><td><strong>③ 실습 1</strong></td><td>과제 A: 엘리베이터 BGM<br>과제 B: 안내방송 징글<br>과제 C: 안내방송 배경음악</td><td>자율실습</td><td>3곡</td></tr>
+      <tr><td>14:30~14:50<br>(20분)</td><td><strong>④ 실습 2</strong></td><td>과제 D: 계절/행사 음악<br>과제 E: 단지 홍보송 (Custom 모드)</td><td>자율실습</td><td>2곡</td></tr>
+      <tr><td>14:50~15:00<br>(10분)</td><td><strong>⑤ 마무리</strong></td><td>실무 적용법 + 저작권 + 다음 회차 예고 + 설문</td><td>강의</td><td>—</td></tr>
+    </table>
+  </div>
+
+  <h3>Part ① 왜 필요한가 (15분) — 동기 부여</h3>
+  <p><strong>도입 질문</strong>: "우리 아파트 엘리베이터에서 음악이 나오시나요?"</p>
+  <p><strong>활용 시나리오 5가지 소개:</strong></p>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>시나리오</th><th>현재</th><th>SUNO 적용 후</th></tr>
+      <tr><td>🏢 엘리베이터 BGM</td><td>무음 or 낡은 멜로디</td><td>우리 단지만의 피아노곡</td></tr>
+      <tr><td>📢 안내방송 인트로</td><td>"삐—" 또는 바로 시작</td><td>3초 프로급 징글</td></tr>
+      <tr><td>🎵 안내방송 배경음</td><td>없음</td><td>차분한 배경 BGM</td></tr>
+      <tr><td>🎉 행사 음악</td><td>유튜브 검색 (저작권 위험)</td><td>직접 제작 (저작권 프리)</td></tr>
+      <tr><td>🎤 단지 홍보송</td><td>없음</td><td>가사 포함 홍보송</td></tr>
+    </table>
+  </div>
+
+  <h3>Part ② 가입 & 첫 곡 만들기 (15분) — 첫 성공 경험</h3>
+  <p><strong>진행 방식</strong>: 강사 화면 미러링 + 수강생 동시 따라하기</p>
+  <ol>
+    <li>크롬 브라우저 → <strong>suno.com</strong> 접속</li>
+    <li><strong>Sign Up</strong> → Google 계정 로그인 (가장 빠름)</li>
+    <li>좌측 <strong>Create</strong> 클릭</li>
+    <li>프롬프트 입력 (아래 참조) → <strong>Create</strong> 버튼</li>
+    <li>30초 대기 → 2곡 생성 → 재생 → 다운로드</li>
+  </ol>
+  <div class="callout callout-warning">
+    <strong>예상 이슈 대응</strong><br>
+    • Google 계정 없음 → 현장 즉시 생성 (5분)<br>
+    • 노트북 미지참 → 스마트폰 브라우저로 대체 가능<br>
+    • 영어 UI → PPT에 한국어 번역 스크린샷 포함
+  </div>
+
+  <h3>Part ③ 실습 1: 안내방송 BGM 3종 (30분)</h3>
+  <p>수강생이 <strong>직접</strong> 3가지 과제를 수행. 강사는 순회하며 1:1 지원.</p>
+  <p>과제별 프롬프트는 <a href="#s7">Section 7. 프롬프트 라이브러리</a> 참조.</p>
+
+  <div class="callout callout-info">
+    <strong>프롬프트 작성 꿀팁 (PPT 상시 표시)</strong><br>
+    • "좋은 음악" ❌ → "잔잔한 피아노, 1분" ⭕<br>
+    • <code>instrumental only</code> → 가사 없이 연주곡만<br>
+    • 장르 지정: jazz, classical, acoustic, lo-fi<br>
+    • 분위기: warm, calm, bright, cheerful
+  </div>
+
+  <h3>Part ④ 실습 2: 계절음악 + 홍보송 (20분)</h3>
+  <p><strong>핵심: Custom 모드 사용법 학습</strong></p>
+  <ol>
+    <li>Create → <strong>Custom</strong> 토글 ON</li>
+    <li><strong>Lyrics</strong>에 가사 직접 입력 ([Verse], [Chorus] 구분)</li>
+    <li><strong>Style of Music</strong>에 장르/분위기 입력</li>
+    <li><strong>Title</strong>에 곡 제목 입력</li>
+    <li>Create → 완성!</li>
+  </ol>
+  <p>수강생: 각자 <strong>본인 단지 이름</strong> 넣어서 홍보송 제작.</p>
+
+  <h3>Part ⑤ 마무리 (10분)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>결과물</th><th>실무 적용 방법</th></tr>
+      <tr><td>엘리베이터 BGM</td><td>MP3 → USB → 엘리베이터 스피커 연결</td></tr>
+      <tr><td>안내방송 징글</td><td>MP3 → 방송 시스템 인트로 설정</td></tr>
+      <tr><td>행사 음악</td><td>MP3 → 블루투스 스피커 재생</td></tr>
+      <tr><td>홍보송</td><td>단지 홍보 영상 BGM 삽입 (5회차 연계)</td></tr>
+    </table>
+  </div>
+  <div class="callout callout-success">
+    <strong>저작권 안내</strong><br>
+    • 무료 플랜: 비상업적 사용 OK → <strong>아파트 내부 방송 = 비상업적 ✅</strong><br>
+    • Pro 플랜($10/월): 상업적 사용 가능<br>
+    • 결론: 무료 플랜으로 충분!
+  </div>
+</div>
+
+<!-- 7. 프롬프트 라이브러리 -->
+<div class="section page-break" id="s7">
+  <div class="section-header">
+    <div class="section-num">7</div>
+    <h2>프롬프트 라이브러리 (복붙용)</h2>
+  </div>
+
+  <h3>과제 A: 엘리베이터 BGM</h3>
+  <div class="prompt-box">아파트 엘리베이터에서 재생할 배경음악,
+잔잔한 피아노와 기타 연주,
+편안하고 따뜻한 느낌,
+반복 재생해도 지겹지 않은 곡,
+1분 30초</div>
+
+  <h3>과제 B: 안내방송 인트로 징글</h3>
+  <div class="prompt-box">아파트 관리사무소 안내방송 시작 전에
+나오는 3초짜리 짧은 징글,
+밝고 깨끗한 차임벨 소리,
+instrumental only</div>
+
+  <h3>과제 C: 안내방송 배경음악</h3>
+  <div class="prompt-box">아파트 안내방송 뒤에 깔리는
+조용한 배경음악,
+볼륨이 낮아도 분위기를 주는,
+차분한 느낌, 30초</div>
+
+  <h3>과제 D: 계절 음악 (택 1)</h3>
+  <h4>🌸 봄</h4>
+  <div class="prompt-box">벚꽃이 피는 봄날 아파트 단지에서
+산책할 때 어울리는 밝은 음악,
+acoustic guitar, 따뜻한 분위기, 1분</div>
+  <h4>☀️ 여름</h4>
+  <div class="prompt-box">시원한 여름 분수대 앞에서
+어울리는 경쾌한 음악,
+마림바와 우쿨렐레, 1분</div>
+  <h4>🍂 가을</h4>
+  <div class="prompt-box">낙엽이 지는 가을 아파트 정원,
+잔잔한 첼로와 피아노 듀엣,
+따뜻하고 서정적인 느낌, 1분</div>
+  <h4>❄️ 겨울</h4>
+  <div class="prompt-box">크리스마스 분위기 아파트 로비 음악,
+따뜻한 캐롤 느낌, 글로켄슈필,
+행복한 분위기, 1분</div>
+
+  <h3>과제 E: 단지 홍보송 (Custom 모드)</h3>
+  <p><strong>Lyrics (가사):</strong></p>
+  <div class="prompt-box">[Verse 1]
+○○아파트 아침이 밝으면
+이웃과 인사하며 하루 시작
+깨끗한 단지 푸른 나무 아래
+우리 모두 함께 웃는 곳
+
+[Chorus]
+여기는 ○○아파트
+행복이 가득한 우리 동네
+서로 배려하며 살아가는
+따뜻한 우리 아파트</div>
+  <p><strong>Style</strong>: 밝은 동요, 어린이 합창, acoustic, warm</p>
+  <p><strong>Title</strong>: ○○아파트 홍보송</p>
+
+  <h3>프롬프트 키워드 사전</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>카테고리</th><th>키워드</th></tr>
+      <tr><td>분위기</td><td>calm, warm, peaceful, bright, cheerful, cozy, relaxing</td></tr>
+      <tr><td>장르</td><td>classical, jazz, lo-fi, acoustic, ambient, pop, ballad</td></tr>
+      <tr><td>악기</td><td>piano, guitar, cello, ukulele, marimba, glockenspiel, flute</td></tr>
+      <tr><td>템포</td><td>slow, moderate, upbeat</td></tr>
+      <tr><td>특수</td><td>instrumental only, no vocals, 30 seconds, 1 minute</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 8. User Stories -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div class="section-num">8</div>
+    <h2>User Stories & Acceptance Criteria</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>ID</th><th>User Story</th><th>Acceptance Criteria</th><th>Priority</th></tr>
+      <tr><td>US-01</td><td>주택관리사로서, SUNO에 가입하여 첫 음악을 만들 수 있다</td><td>✅ 가입 완료 + 1곡 생성 + MP3 다운로드</td><td><span class="tag tag-p0">P0</span></td></tr>
+      <tr><td>US-02</td><td>주택관리사로서, 엘리베이터에 틀 BGM을 만들 수 있다</td><td>✅ instrumental 1분+ 곡 생성</td><td><span class="tag tag-p0">P0</span></td></tr>
+      <tr><td>US-03</td><td>주택관리사로서, 안내방송 인트로 징글을 만들 수 있다</td><td>✅ 10초 이하 징글 생성</td><td><span class="tag tag-p0">P0</span></td></tr>
+      <tr><td>US-04</td><td>주택관리사로서, 계절에 맞는 음악을 만들 수 있다</td><td>✅ 계절 키워드로 분위기 맞는 곡 생성</td><td><span class="tag tag-p1">P1</span></td></tr>
+      <tr><td>US-05</td><td>주택관리사로서, 우리 단지 홍보송을 만들 수 있다</td><td>✅ Custom 모드 + 한국어 가사 + 단지명 포함</td><td><span class="tag tag-p1">P1</span></td></tr>
+      <tr><td>US-06</td><td>주택관리사로서, 만든 음악을 실무에 적용하는 법을 안다</td><td>✅ MP3→USB→스피커 연결 방법 이해</td><td><span class="tag tag-p0">P0</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 9. Risk Assessment -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <div class="section-num">9</div>
+    <h2>Risk Assessment & Mitigation</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>ID</th><th>리스크</th><th>확률</th><th>영향</th><th>대응 전략</th><th>담당</th></tr>
+      <tr><td>R1</td><td>와이파이 불안정/속도 저하</td><td>🟡 중</td><td>🔴 높</td><td>강사 모바일 핫스팟 2대 준비 + 수강생 LTE 전환 안내</td><td>강사</td></tr>
+      <tr><td>R2</td><td>수강생 노트북 미지참</td><td>🟡 중</td><td>🟡 중</td><td>스마트폰 브라우저로 대체 가능 (사전 안내)</td><td>강사</td></tr>
+      <tr><td>R3</td><td>SUNO 무료 크레딧 소진</td><td>🟢 낮</td><td>🟡 중</td><td>강사 Pro 계정으로 생성 → 카카오톡으로 MP3 공유</td><td>강사</td></tr>
+      <tr><td>R4</td><td>영어 UI 진입 장벽</td><td>🔴 높</td><td>🟡 중</td><td>PPT에 한국어 번역 스크린샷 + 핸드아웃에 단계별 안내</td><td>강사</td></tr>
+      <tr><td>R5</td><td>생성 속도 느림 (동시 접속)</td><td>🟡 중</td><td>🟢 낮</td><td>과제별 시차 생성 유도 (A→B→C 순차)</td><td>강사</td></tr>
+      <tr><td>R6</td><td>Google 계정 없는 수강생</td><td>🟢 낮</td><td>🟢 낮</td><td>현장 즉시 생성 (5분) + 사전 공지</td><td>운영</td></tr>
+      <tr><td>R7</td><td>스피커 미작동 (음악 재생 불가)</td><td>🟢 낮</td><td>🔴 높</td><td>블루투스 스피커 별도 준비</td><td>강사</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 10. Deliverables -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <h2>Deliverables & Dependencies</h2>
+  </div>
+
+  <h3>10.1 산출물</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>#</th><th>산출물</th><th>형식</th><th>담당</th><th>마감</th></tr>
+      <tr><td>D1</td><td>강의 PPT</td><td>PPTX (16:9)</td><td>강사</td><td>03.18</td></tr>
+      <tr><td>D2</td><td>프롬프트 핸드아웃</td><td>A4 양면 1장 (PDF)</td><td>강사</td><td>03.19</td></tr>
+      <tr><td>D3</td><td>만족도 설문</td><td>Google Forms</td><td>운영</td><td>03.19</td></tr>
+      <tr><td>D4</td><td>수강생 결과물 (5곡/인)</td><td>MP3</td><td>수강생</td><td>당일</td></tr>
+      <tr><td>D5</td><td>강의 사진/영상</td><td>JPG/MP4</td><td>운영</td><td>당일</td></tr>
+    </table>
+  </div>
+
+  <h3>10.2 핸드아웃 구성</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>면</th><th>내용</th></tr>
+      <tr><td>앞면</td><td>① SUNO 가입 방법 (3단계 스크린샷)<br>② 기본 모드 vs Custom 모드 차이<br>③ 프롬프트 작성 꿀팁 표</td></tr>
+      <tr><td>뒷면</td><td>④ 과제 A~E 프롬프트 전문 (복사용 QR코드)<br>⑤ 장르/분위기 키워드 모음<br>⑥ 저작권 안내 + 다음 회차 안내</td></tr>
+    </table>
+  </div>
+
+  <h3>10.3 Dependencies (의존성)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>의존성</th><th>상태</th><th>대안</th></tr>
+      <tr><td>SUNO 서비스 정상 운영</td><td>🟢 정상</td><td>Udio.com (백업 도구)</td></tr>
+      <tr><td>구민회관 와이파이</td><td>🟡 확인 필요</td><td>모바일 핫스팟</td></tr>
+      <tr><td>프로젝터 + 스피커</td><td>🟡 확인 필요</td><td>블루투스 스피커 별도 지참</td></tr>
+      <tr><td>수강생 사전 공지</td><td>⬜ 미발송</td><td>03.14까지 발송</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 11. Timeline -->
+<div class="section page-break" id="s11">
+  <div class="section-header">
+    <div class="section-num">11</div>
+    <h2>준비 타임라인</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-date">03.11 (화) — 오늘</div>
+      <div class="tl-text">✅ PRD 확정</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.12~14 (수~금)</div>
+      <div class="tl-text">강의 PPT 제작 + 프롬프트 전체 SUNO 테스트</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.14 (금)</div>
+      <div class="tl-text">수강생 사전 공지 발송 (준비물: 노트북, Google 계정, 이어폰)</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.15~17 (토~월)</div>
+      <div class="tl-text">핸드아웃 제작 + 인쇄</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.18 (화)</div>
+      <div class="tl-text">리허설: SUNO 프롬프트 5개 전체 테스트 + 타이밍 확인</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.19 (수)</div>
+      <div class="tl-text">Google Forms 만족도 설문 제작 + QR코드 생성</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.20 (목)</div>
+      <div class="tl-text">최종 점검: 구민회관 와이파이/프로젝터/스피커 확인</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date" style="color:var(--danger);">03.21 (토) — D-Day</div>
+      <div class="tl-text"><strong>강의 당일</strong> (13:30~15:00)</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-date">03.22 (일)</div>
+      <div class="tl-text">설문 결과 분석 + 후속 자료 카톡 발송</div>
+    </div>
+  </div>
+</div>
+
+<!-- 12. 당일 운영 매뉴얼 -->
+<div class="section" id="s12">
+  <div class="section-header">
+    <div class="section-num">12</div>
+    <h2>당일 운영 매뉴얼</h2>
+  </div>
+
+  <h3>12.1 당일 체크리스트</h3>
+  <ul class="checklist">
+    <li>프로젝터 + HDMI 케이블 테스트</li>
+    <li>스피커 연결 확인 (음악 재생 필수!)</li>
+    <li>블루투스 스피커 백업 지참</li>
+    <li>와이파이 접속 확인 + 모바일 핫스팟 2대</li>
+    <li>핸드아웃 인쇄본 (수강생 수 + 여분 5부)</li>
+    <li>강사 SUNO Pro 계정 로그인 확인</li>
+    <li>Google Forms 설문 QR코드 인쇄/화면</li>
+    <li>USB 메모리 (수강생 결과물 수집용)</li>
+    <li>출석부 + 명찰</li>
+  </ul>
+
+  <h3>12.2 강사 타임 가이드</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>시각</th><th>ACTION</th><th>체크</th></tr>
+      <tr><td>12:30</td><td>현장 도착, 장비 세팅</td><td>☐</td></tr>
+      <tr><td>13:00</td><td>와이파이/프로젝터/스피커 최종 테스트</td><td>☐</td></tr>
+      <tr><td>13:20</td><td>수강생 입장, 출석 체크</td><td>☐</td></tr>
+      <tr><td>13:30</td><td>▶ Part 1 시작</td><td>☐</td></tr>
+      <tr><td>13:45</td><td>▶ Part 2 (가입) — 전원 가입 확인!</td><td>☐</td></tr>
+      <tr><td>14:00</td><td>▶ Part 3 (실습 1) — 순회 지원</td><td>☐</td></tr>
+      <tr><td>14:30</td><td>▶ Part 4 (실습 2) — Custom 모드 데모 먼저</td><td>☐</td></tr>
+      <tr><td>14:50</td><td>▶ Part 5 (마무리) — 설문 QR 표시</td><td>☐</td></tr>
+      <tr><td>15:00</td><td>종료, 개별 질문 대응</td><td>☐</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 13. Post-Launch -->
+<div class="section" id="s13">
+  <div class="section-header">
+    <div class="section-num">13</div>
+    <h2>Post-Launch: 후속 지원 계획</h2>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>시점</th><th>활동</th><th>채널</th></tr>
+      <tr><td>D+1 (03.22)</td><td>설문 결과 분석 + 개선점 도출</td><td>내부</td></tr>
+      <tr><td>D+1 (03.22)</td><td>프롬프트 핸드아웃 PDF + 추가 프롬프트 5개 카톡 발송</td><td>카카오톡</td></tr>
+      <tr><td>D+7 (03.28)</td><td>"실무에 적용해보셨나요?" 후속 메시지</td><td>카카오톡</td></tr>
+      <tr><td>D+14</td><td>우수 활용 사례 수집 (엘리베이터 BGM 적용 사진 등)</td><td>카카오톡</td></tr>
+      <tr><td>D+38 (04.18)</td><td>4회차 강의 (챗봇/비서편) — SUNO 복습 5분 포함</td><td>대면</td></tr>
+    </table>
+  </div>
+
+  <h3>4회차 연계 포인트</h3>
+  <div class="callout callout-info">
+    4회차(04.18)에서 만드는 <strong>관리사무소 AI 챗봇</strong>에 3회차에서 만든 음악을 연동하는 시나리오 가능:<br>
+    "입주민이 챗봇에 '이번 달 행사 음악 들려줘'라고 하면 → SUNO로 만든 MP3 자동 재생"
+  </div>
+</div>
+
+<!-- 14. Appendix -->
+<div class="section" id="s14">
+  <div class="section-header">
+    <div class="section-num">14</div>
+    <h2>Appendix</h2>
+  </div>
+
+  <h3>A. 전체 커리큘럼 (6회차)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>회차</th><th>주제</th><th>일시</th><th>상태</th></tr>
+      <tr><td>1회</td><td>도입편: AI기초 & 스마트 소통</td><td>01.31</td><td>✅ 완료</td></tr>
+      <tr><td>2회</td><td>시각화편: 민원 제로 디자인</td><td>02.21</td><td>✅ 완료</td></tr>
+      <tr><td>3회</td><td><strong>음성/멀티미디어편: 품격 방송</strong></td><td><strong>03.21</strong></td><td>🔵 준비 중</td></tr>
+      <tr><td>4회</td><td>챗봇/비서편: 법률 자동화</td><td>04.18</td><td>⬜ 예정</td></tr>
+      <tr><td>5회</td><td>홍보편: SNS & 브랜드 UP</td><td>05.16</td><td>⬜ 예정</td></tr>
+      <tr><td>6회</td><td>수익화편: 자동화 & 미래 비전</td><td>06.20</td><td>⬜ 예정</td></tr>
+    </table>
+  </div>
+
+  <h3>B. SUNO AI 요금제</h3>
+  <div class="tbl-wrap">
+    <table>
+      <tr><th>플랜</th><th>가격</th><th>크레딧</th><th>상업적 사용</th></tr>
+      <tr><td>Free</td><td>무료</td><td>하루 5곡</td><td>❌ 비상업만</td></tr>
+      <tr><td>Pro</td><td>$10/월</td><td>월 500곡</td><td>✅</td></tr>
+      <tr><td>Premier</td><td>$30/월</td><td>월 2,000곡</td><td>✅</td></tr>
+    </table>
+  </div>
+  <div class="callout callout-success">
+    아파트 내부 방송 = <strong>비상업적 사용</strong> → 무료 플랜으로 충분합니다.
+  </div>
+
+  <h3>C. 참고 링크</h3>
+  <ul>
+    <li>SUNO AI: <a href="https://suno.com">suno.com</a></li>
+    <li>SUNO 공식 가이드: <a href="https://suno.com/blog">suno.com/blog</a></li>
+    <li>백업 도구 (Udio): <a href="https://udio.com">udio.com</a></li>
+  </ul>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p><strong>PRD v1.0</strong> | 주택관리사 AI 마스터 과정 3회차</p>
+  <p>작성: 이브레인 AI 커머스 브레인 | 최종 업데이트: 2026-03-11</p>
+  <p class="no-print" style="margin-top:12px; color:var(--accent);">💡 PDF 저장: Ctrl+P → PDF로 저장</p>
+</div>
+
+</div>
+</body>
+</html>
